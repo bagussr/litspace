@@ -69,16 +69,16 @@ def sign_up(payload: SignUpRequestSchema, db: DbSession):
 def get_profile(auth: AUTH, db: DbSession, cache: Cache) -> BaseResponseSchema:
     response = BaseResponseSchema()
     try:
-        cache.set_value(
-            f"user_profile:{auth.uuid}",
-            auth.model_dump_json(),
-            expire=timedelta(days=1),
-        )
         cached = cache.get_value(f"user_profile:{auth.uuid}")
         if cached:
             user = ClaimTokenSchema.model_validate_json(cached)
             response.success(user, "User profile retrieved from cache")
             return response()
+        cache.set_value(
+            f"user_profile:{auth.uuid}",
+            auth.model_dump_json(),
+            expire=timedelta(days=1),
+        )
         user = controller.get_user_by_uuid(db, auth.uuid)
         response.success(user, "User profile retrieved")
     except HTTPException as e:
