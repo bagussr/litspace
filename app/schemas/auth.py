@@ -9,8 +9,8 @@ class SignUpRequestSchema(BaseModel):
     """Payload for social sign-up and email sign-up."""
 
     email: EmailStr
-    full_name: str | None = Field(min_length=2, max_length=150)
-    password: str | None = Field(min_length=8, max_length=255)
+    full_name: str | None = Field(None, min_length=2, max_length=150)
+    password: str | None = Field(None, min_length=8, max_length=255)
     provider: AuthProvider
     provider_subject: str | None = Field(None, min_length=2, max_length=255)
 
