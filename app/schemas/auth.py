@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.models.users import AuthProvider
@@ -49,11 +51,10 @@ class SignInRequestSchema(BaseModel):
 class UserProfileSchema(BaseModel):
     """User profile returned from auth endpoints."""
 
-    id: int
-    uuid: str
+    uuid: UUID
     email: EmailStr
     full_name: str | None
-    provider: AuthProvider
+    is_active: bool | None = None
 
     model_config = {
         "from_attributes": True,

@@ -8,7 +8,6 @@ from app.middleware.authentication import AUTH, REFRESH_AUTH
 from app.models import DbSession
 from app.schemas import BaseResponseCreateSchema, BaseResponseSchema
 from app.schemas.auth import (
-    ClaimTokenSchema,
     RefreshTokenSchema,
     SignInRequestSchema,
     SignInResponseSchema,
@@ -71,16 +70,18 @@ def get_profile(auth: AUTH, db: DbSession, cache: Cache) -> BaseResponseSchema:
     try:
         cached = cache.get_value(f"user_profile:{auth.uuid}")
         if cached:
-            user = ClaimTokenSchema.model_validate_json(cached)
+            user = UserProfileSchema.model_validate_json(cached)
             response.success(user, "User profile retrieved from cache")
             return response()
+        user = controller.get_user_by_uuid(db, auth.uuid)
         cache.set_value(
             f"user_profile:{auth.uuid}",
-            auth.model_dump_json(),
+            UserProfileSchema.model_validate(user).model_dump_json(),
             expire=timedelta(days=1),
         )
-        user = controller.get_user_by_uuid(db, auth.uuid)
-        response.success(user, "User profile retrieved")
+        response.success(
+            UserProfileSchema.model_validate(user), "User profile retrieved"
+        )
     except HTTPException as e:
         response.error(e.detail, e.status_code)
     return response()
